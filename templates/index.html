@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-Predictor Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div class="top-nav">
+        <span class="brand-logo" onclick="resetToHome()">🌱 Agri-Predictor Pro</span>
+    </div>
+
+    <div class="container">
+        <h1>Smart Crop Recommender</h1>
+        
+        <form id="predictionForm">
+           <div id="step1" class="step-card active">
+                <h3>Step 1: Soil, Climate & Topography</h3>
+                
+                <div class="input-group">
+                    <select id="soil_type" required>
+                        <option value="" disabled selected></option> 
+                        <option value="1">Alluvial Soil</option>
+                        <option value="2">Black Soil (Regur)</option>
+                        <option value="3">Red / Yellow Soil</option>
+                        <option value="4">Laterite Soil</option>
+                        <option value="5">Arid / Sandy Soil</option>
+                    </select>
+                    <label>Select Soil Type</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="number" id="nitrogen" min="0" max="200" required>
+                    <label>Nitrogen (N) &nbsp;&nbsp;&nbsp; [0 - 200]</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="number" id="phosphorus" min="0" max="200" required>
+                    <label>Phosphorus (P) &nbsp;&nbsp;&nbsp; [0 - 200]</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="number" id="potassium" min="0" max="250" required>
+                    <label>Potassium (K) &nbsp;&nbsp;&nbsp; [0 - 250]</label>
+                </div>
+                
+                <div class="input-group">
+                    <input type="number" step="0.1" id="ph_level" min="3.0" max="10.0" required>
+                    <label>Soil pH Level &nbsp;&nbsp;&nbsp; [3.0 - 10.0]</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="number" step="0.1" id="temperature" min="5.0" max="55.0" required>
+                    <label>Temperature (°C) &nbsp;&nbsp;&nbsp; [5 - 55]</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="number" step="0.1" id="humidity" min="10.0" max="100.0" required>
+                    <label>Humidity (%) &nbsp;&nbsp;&nbsp; [10 - 100]</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="number" step="0.1" id="rainfall" min="0" max="3000" required>
+                    <label>Rainfall (mm) &nbsp;&nbsp;&nbsp; [0 - 3000]</label>
+                </div>
+
+                <div class="input-group">
+                    <select id="topography" required>
+                        <option value="" disabled selected></option>
+                        <option value="1">Flat Plains</option>
+                        <option value="2">Undulating / Sloping</option>
+                        <option value="3">Hilly / Terraced</option>
+                    </select>
+                    <label>Select Topography</label>
+                </div>
+
+                <button type="button" class="next-btn" onclick="nextStep(1)">Next Step</button>
+            </div>
+
+            <div id="step2" class="step-card hidden">
+                <h3>Step 2: Agronomy & Crop History</h3>
+                
+                <div class="input-group">
+                    <select id="crop_rotation_history" required>
+                        <option value="" disabled selected></option>
+                        <option value="1">Legume (Nitrogen Fixing)</option>
+                        <option value="2">Cereal / Grain</option>
+                        <option value="3">Root / Tuber</option>
+                    </select>
+                    <label>Previous Crop Family</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="number" id="pest_disease_risk" min="1" max="10" required>
+                    <label>Pest/Disease Risk &nbsp;&nbsp;&nbsp; [1 - 10]</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="number" id="crop_duration_days" min="30" max="365" required>
+                    <label>Expected Crop Lifecycle (Days) &nbsp;&nbsp;&nbsp; [30 - 365]</label>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="button" class="back-btn" onclick="prevStep(2)">Back</button>
+                    <button type="button" class="next-btn" onclick="nextStep(2)">Next Step</button>
+                </div>
+            </div>
+
+            <div id="step3" class="step-card hidden">
+                <h3>Step 3: Logistics & Resources</h3>
+                
+                <div class="input-group">
+                    <input type="number" step="0.1" id="distance_to_market" min="0" max="1000" required>
+                    <label>Distance to Market (km) &nbsp;&nbsp;&nbsp; [0 - 1000]</label>
+                </div>
+
+                <div class="input-group">
+                    <select id="water_necessity" required>
+                        <option value="" disabled selected></option>
+                        <option value="1">1 - Very Scarce</option>
+                        <option value="5">5 - Abundant</option>
+                    </select>
+                    <label>Water Availability (1-5)</label>
+                </div>
+
+                <div class="input-group">
+                    <select id="cold_storage_available" required>
+                        <option value="" disabled selected></option>
+                        <option value="1">Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                    <label>Cold Storage Facility Nearby?</label>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="button" class="back-btn" onclick="prevStep(3)">Back</button>
+                    <button type="button" class="submit-btn" id="finalSubmitBtn">Predict Best Crops</button>
+                </div>
+            </div>
+        </form>
+
+        <div id="resultsArea" class="hidden">
+            <h3>Top Recommendations (Click image for details)</h3>
+            <div class="grid-container" id="cropGrid"></div>
+            
+            <div style="text-align: center; margin-top: 40px;">
+                <button type="button" class="back-btn" style="width: auto; padding: 12px 30px;" onclick="resetToHome()">🏠 Start New Prediction</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="financialModal" class="modal hidden">
+        <div class="modal-content tech-panel">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            
+            <div class="modal-header">
+                <h2 id="modalCropName">Crop Name</h2>
+                <p class="subtitle">Predictive Analytics & Advisory Report</p>
+            </div>
+            
+            <div class="financial-stats">
+                <h4 class="section-title">📊 Yield & Lifecycle Analysis</h4>
+                <div class="data-grid">
+                    <div class="tech-card"><span class="label">Lifecycle</span><span class="value" id="mDuration"></span></div>
+                    <div class="tech-card highlight"><span class="label">Expected Yield</span><span class="value" id="mYield"></span></div>
+                    <div class="tech-card"><span class="label">Shelf Life</span><span class="value" id="mShelf"></span></div>
+                    <div class="tech-card warning"><span class="label">Soil Depletion</span><span class="value" id="mDepletion"></span></div>
+                </div>
+                
+                <h4 class="section-title">🌍 Environmental Parameters</h4>
+                <div class="data-grid">
+                    <div class="tech-card"><span class="label">Crop Season</span><span class="value" id="mSeason"></span></div>
+                    <div class="tech-card"><span class="label">Ideal Temp</span><span class="value" id="mTemp"></span></div>
+                    <div class="tech-card"><span class="label">Fertilizers</span><span class="value" id="mFertilizer"></span></div>
+                    <div class="tech-card alert"><span class="label">Common Pests</span><span class="value" id="mPest"></span></div>
+                    <div class="tech-card alert"><span class="label">Diseases</span><span class="value" id="mDisease"></span></div>
+                    <div class="tech-card"><span class="label">Weather Sens.</span><span class="value" id="mWeather"></span></div>
+                </div>
+                
+                <h4 class="section-title">📈 Economic Forecast</h4>
+                <div class="data-grid">
+                    <div class="tech-card"><span class="label">Demand Index</span><span class="value" id="mDemand"></span></div>
+                    <div class="tech-card"><span class="label">Govt MSP</span><span class="value">₹<span id="mMsp"></span>/q</span></div>
+                    <div class="tech-card profit"><span class="label">Open Market</span><span class="value">₹<span id="mPrice"></span>/q</span></div>
+                    <div class="tech-card"><span class="label">Volatility</span><span class="value" id="mVol"></span></div>
+                    <div class="tech-card cost"><span class="label">Seed Cost</span><span class="value">₹<span id="mSeed"></span>/ac</span></div>
+                    <div class="tech-card"><span class="label">Subsidies</span><span class="value" id="mSub"></span></div>
+                    <div class="tech-card"><span class="label">Machinery</span><span class="value" id="mMach"></span></div>
+                    <div class="tech-card"><span class="label">Labour</span><span class="value" id="mLab"></span></div>
+                </div>
+
+                <div class="modal-footer" style="text-align: center; margin-top: 25px; border-top: 1px solid #334155; padding-top: 20px;">
+                    <button id="downloadPdfBtn" class="submit-btn" style="width: auto; padding: 12px 30px; font-size: 15px;">📄 Download PDF Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
